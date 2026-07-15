@@ -9,9 +9,10 @@ import { useReducedMotion } from '@/components/a11y/A11yProvider';
  * Animated "liquid gradient" background rendered with React Three Fiber.
  *
  * A full-screen plane runs an fBm noise shader that slowly morphs between the
- * BDP brand colors and reacts subtly to the pointer. It's purely decorative
- * (aria-hidden), capped at a modest DPR and paused when the tab is hidden or
- * when reduced motion is requested, so it stays cheap and 60fps-friendly.
+ * BDP brand colors and reacts subtly to the pointer. Above it drift faint
+ * particles for depth. It's purely decorative (aria-hidden), capped at a modest
+ * DPR, and swapped for a static CSS gradient under reduced motion — so it stays
+ * cheap, quiet and 60fps-friendly, and never distracts from the content.
  */
 
 const vertexShader = /* glsl */ `
@@ -49,13 +50,16 @@ const fragmentShader = /* glsl */ `
   void main(){
     vec2 uv = vUv;
     vec2 p = uv * 3.0;
-    float t = uTime * 0.06;
-    p += uMouse * 0.4;
+    float t = uTime * 0.055;
+    p += uMouse * 0.35;
     float n = fbm(p + vec2(t, -t * 0.7));
     float n2 = fbm(p * 1.7 + vec2(-t * 0.8, t) + n);
     vec3 col = mix(cD, cA, smoothstep(-0.2, 0.7, n));
     col = mix(col, cB, smoothstep(0.1, 0.9, n2));
     col = mix(col, cC, pow(smoothstep(0.4, 1.0, n * n2 + 0.2), 2.0) * 0.6);
+    // Faint flowing highlight for extra detail (kept very subtle).
+    float streak = smoothstep(0.72, 0.98, fbm(p * 2.3 + vec2(t * 1.2, -t)));
+    col += streak * 0.05;
     float vig = smoothstep(1.2, 0.2, length(uv - 0.5));
     col *= (0.6 + 0.4 * vig);
     gl_FragColor = vec4(col, 1.0);
@@ -82,16 +86,12 @@ function LiquidPlane({ colors }: { colors: [string, string, string, string] }) {
   useFrame((state, delta) => {
     const mat = materialRef.current;
     if (!mat) return;
-    // Pointer in normalized device space, smoothed.
-    const px = (state.pointer.x || 0);
-    const py = (state.pointer.y || 0);
-    target.current.set(px, py);
+    target.current.set(state.pointer.x || 0, state.pointer.y || 0);
     mouse.current.lerp(target.current, Math.min(1, delta * 3));
     mat.uniforms.uTime.value += delta;
     mat.uniforms.uMouse.value.copy(mouse.current);
   });
 
-  // Keep colors fresh across theme changes.
   useEffect(() => {
     if (!materialRef.current) return;
     materialRef.current.uniforms.cA.value.set(colors[0]);
@@ -113,10 +113,55 @@ function LiquidPlane({ colors }: { colors: [string, string, string, string] }) {
   );
 }
 
+/** Faint drifting particles that add depth; count scales down on small screens. */
+function Particles({ color }: { color: string }) {
+  const ref = useRef<THREE.Points>(null);
+  const count = useMemo(() => {
+    if (typeof window === 'undefined') return 90;
+    return window.innerWidth < 768 ? 45 : 110;
+  }, []);
+
+  const positions = useMemo(() => {
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      arr[i * 3] = (Math.random() - 0.5) * 12;
+      arr[i * 3 + 1] = (Math.random() - 0.5) * 8;
+      arr[i * 3 + 2] = (Math.random() - 0.5) * 4;
+    }
+    return arr;
+  }, [count]);
+
+  useFrame((state, delta) => {
+    if (!ref.current) return;
+    ref.current.rotation.y += delta * 0.02;
+    ref.current.rotation.x = state.pointer.y * 0.06;
+    ref.current.position.x = state.pointer.x * 0.25;
+  });
+
+  return (
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        color={color}
+        size={0.03}
+        sizeAttenuation
+        transparent
+        opacity={0.5}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
 export function LiquidBackground({
   colors,
+  particleColor,
 }: {
   colors: [string, string, string, string];
+  particleColor: string;
 }) {
   const reduced = useReducedMotion();
 
@@ -137,11 +182,12 @@ export function LiquidBackground({
     <div aria-hidden className="fixed inset-0 -z-10">
       <Canvas
         dpr={[1, 1.6]}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
-        frameloop="always"
+        gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
+        camera={{ position: [0, 0, 6], fov: 60 }}
         style={{ width: '100%', height: '100%' }}
       >
         <LiquidPlane colors={colors} />
+        <Particles color={particleColor} />
       </Canvas>
     </div>
   );

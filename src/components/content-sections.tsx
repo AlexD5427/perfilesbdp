@@ -3,20 +3,38 @@
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { Reveal } from './motion/Reveal';
+import { TextReveal } from './motion/TextReveal';
 import { partes, parseExperiencia } from '@/lib/parse';
 import { useReducedMotion } from '@/components/a11y/A11yProvider';
 import { cn } from '@/lib/cn';
 
 /** Section heading with a big translucent index number and a gradient rule. */
 export function SectionHead({ num, title }: { num: string; title: string }) {
+  const reduced = useReducedMotion();
   return (
-    <Reveal className="mb-8 flex items-center gap-5">
-      <span className="bg-gradient-to-b from-ink to-cyan bg-clip-text text-5xl font-black leading-none text-transparent opacity-25 sm:text-6xl">
+    <div className="mb-8 flex items-center gap-4 sm:gap-5">
+      <motion.span
+        aria-hidden
+        initial={reduced ? false : { opacity: 0, x: -30 }}
+        whileInView={{ opacity: 0.25, x: 0 }}
+        viewport={{ once: true, margin: '-12% 0px' }}
+        transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+        className="bg-gradient-to-b from-ink to-cyan bg-clip-text text-4xl font-black leading-none text-transparent sm:text-6xl"
+      >
         {num}
-      </span>
-      <h2 className="text-2xl font-bold sm:text-3xl md:text-4xl">{title}</h2>
-      <span className="h-px flex-1 bg-gradient-to-r from-border/40 to-transparent" />
-    </Reveal>
+      </motion.span>
+      <h2 className="text-xl font-bold sm:text-3xl md:text-4xl">
+        <TextReveal text={title} />
+      </h2>
+      <motion.span
+        aria-hidden
+        initial={reduced ? false : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, margin: '-12% 0px' }}
+        transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1], delay: 0.1 }}
+        className="h-px flex-1 origin-left bg-gradient-to-r from-border/40 to-transparent"
+      />
+    </div>
   );
 }
 

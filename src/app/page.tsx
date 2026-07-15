@@ -2,7 +2,7 @@ import { getPerfil } from '@/lib/data';
 import { BackgroundLayer } from '@/components/BackgroundLayer';
 import { TopDock } from '@/components/TopDock';
 import { Hero } from '@/components/Hero';
-import { ProfileGallery } from '@/components/ProfileGallery';
+import { PremiumCarousel } from '@/components/PremiumCarousel';
 import { SectionHead, InfoCard, ItemList, ExperienceList } from '@/components/content-sections';
 import { FinalCta } from '@/components/FinalCta';
 import { AccessibilityPanel } from '@/components/a11y/AccessibilityPanel';
@@ -43,9 +43,12 @@ export default async function Page({
       <TopDock />
 
       <main>
-        <Hero convocatoria={perfil.convocatoria} puesto={perfil.puesto} link={perfil.link} />
+        <Hero convocatoria={perfil.convocatoria} puesto={perfil.puesto} />
 
-        <ProfileGallery images={perfil.imagenes} />
+        {/* Anchor for the hero's "Conoce el Perfil" button (always present). */}
+        <div id="perfil" className="scroll-mt-24" />
+
+        <PremiumCarousel images={perfil.imagenes} />
 
         <div id="requisitos" className="container-wide flex flex-col gap-20 pb-8 sm:gap-28">
           {/* FORMACIÓN */}

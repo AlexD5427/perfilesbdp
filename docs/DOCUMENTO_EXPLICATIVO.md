@@ -270,3 +270,87 @@ conectar la hoja).
 GSAP y el canvas (que se sustituye por un degradado CSS), y el shader corre a DPR
 acotado para mantener 60 fps.
 </details>
+
+---
+
+# Addendum · Iteración 2 (revisión solicitada)
+
+Esta segunda iteración aplica el feedback: un solo botón en el hero, carrusel
+premium, **arreglo de la extracción de datos**, más efectos y animaciones de
+texto, optimización móvil y fondo Three.js más detallado (pero discreto).
+
+## 1) Arreglo de extracción de datos (lo más importante)
+
+Síntoma: al pegar `Code.gs` en Apps Script, "no extraía nada" (ni texto ni
+imágenes). Endurecimos el backend y el `fetch` del frontend:
+
+- **Alias de cabeceras.** Cada campo acepta varios nombres posibles
+  (`ALIAS` en `apps-script/Code.gs`). Si tu hoja usa `puesto`, `cargo` o
+  `puesto_bdp`, igual lo encuentra. La comparación es **normalizada** (sin
+  tildes, minúsculas, `_` como separador).
+- **Imágenes flexibles.** En lugar de exigir exactamente `link_img_N`, se
+  escanean **todas** las cabeceras y se capturan las que casan con
+  `link_img|imagen|img|foto|image` seguidas de un número (1..10), ordenadas por
+  ese número:
+
+  ```js
+  var m = norm.match(/^(?:link_?img|imagen|img|foto|image)_?(\d{1,2})$/);
+  ```
+
+- **Modo diagnóstico** `?debug=1`: devuelve `_debug` con la pestaña, el total de
+  filas, **las cabeceras detectadas** y el número de imágenes. Permite ver al
+  instante si el problema es el nombre de una columna.
+- **Frontend robusto** (`src/lib/data.ts`): lee `APPS_SCRIPT_URL` (variable de
+  **servidor**, evitando el *inlining* de las `NEXT_PUBLIC_*`), sigue redirects
+  y, si Apps Script responde HTML (p. ej. una pantalla de login por acceso mal
+  configurado), lo detecta y no rompe la página.
+
+> ⚠️ **La causa #1 en la práctica:** no volver a *implementar*. Apps Script
+> sirve la última versión **implementada**, no el código guardado. El `README`
+> y el encabezado de `Code.gs` explican los pasos exactos.
+
+## 2) Hero: un solo botón "Conoce el Perfil"
+
+Se eliminaron los botones "Postularme" y "Ver requisitos" del hero; queda un
+único CTA premium **"Conoce el Perfil"** que hace *scroll* suave (vía Lenis) a la
+sección del perfil. El botón de postulación se conserva en el CTA final.
+
+## 3) Carrusel premium (reemplaza el mosaico)
+
+`PremiumCarousel` es un carrusel *coverflow* con: arrastre/deslizamiento
+(Framer Motion `drag`), autoavance pausable (se pausa al pasar el cursor o
+enfocar), flechas, puntos, **navegación por teclado** (←/→), contador, efecto
+*Ken Burns* sutil y vistas laterales "peek" para dar profundidad. Se configura
+desde la hoja (`link_img_1..10`) y admite cualquier formato.
+
+## 4) Más efectos y animaciones de texto
+
+- `Hero` gana una **animación de salida** ligada al scroll (se desvanece, sube y
+  se desenfoca al abandonar la vista) que acompaña a la entrada por letras.
+- Nuevo `TextReveal`: revela los títulos de sección **palabra por palabra** al
+  entrar en viewport (subida + de-blur + fade escalonado), discreto y elegante.
+- Los `SectionHead` animan el número y la línea de forma sutil.
+
+## 5) Optimización móvil
+
+Tipografías, paddings, radios y el hero se ajustan por breakpoint. El **dock
+superior** se rehízo con un layout balanceado (espaciador + marca centrada +
+toggle) para que la marca quede centrada y **nunca choque** con el toggle en
+pantallas estrechas. Verificado a 390px sin overflow horizontal.
+
+## 6) Three.js más detallado pero discreto
+
+`LiquidBackground` añade **partículas** flotantes (aditivas, cantidad reducida en
+móvil) y una veta de luz sutil en el shader. Sigue reaccionando al puntero, se
+apaga bajo *reduced motion* (degradado CSS estático) y mantiene el DPR acotado
+para 60 fps.
+
+## Verificación (iteración 2)
+
+- ✅ `typecheck`, `lint`, `build`, `build-storybook`.
+- ✅ Navegador real (Chromium): hero, **carrusel** (arrastre, flechas, puntos,
+  contador, pausa) y secciones en **claro/oscuro** y **móvil (390px)**; **0**
+  errores de consola.
+- ✅ **Reduced motion:** sin WebGL (canvas = 0), sin autoplay, y **sin errores de
+  hidratación** (se corrigió un React #418 dejando de usar el `useReducedMotion`
+  de framer-motion para el render condicional del carrusel).

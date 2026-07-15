@@ -5,11 +5,17 @@ import { SAMPLE_PERFIL } from './sample-data';
  * Data source for the profile.
  *
  * The Google Apps Script web app (see `apps-script/Code.gs`) exposes the sheet
- * as JSON. Set NEXT_PUBLIC_APPS_SCRIPT_URL to that /exec URL and the app will
- * fetch live data at request time; otherwise it renders the bundled sample so
- * the site is always previewable (e.g. on Vercel before the backend is wired).
+ * as JSON. Point the app at that `/exec` URL and it fetches live data at request
+ * time; otherwise it renders the bundled sample so the site is always
+ * previewable (e.g. on Vercel before the backend is wired).
+ *
+ * We read a SERVER-ONLY env var first (`APPS_SCRIPT_URL`) because the fetch runs
+ * on the server; `NEXT_PUBLIC_APPS_SCRIPT_URL` is kept as a fallback for
+ * backward compatibility. Using the server var avoids the build-time inlining
+ * quirk of `NEXT_PUBLIC_*` (which requires a rebuild to pick up changes).
  */
-const APPS_SCRIPT_URL = process.env.NEXT_PUBLIC_APPS_SCRIPT_URL ?? '';
+const APPS_SCRIPT_URL =
+  process.env.APPS_SCRIPT_URL ?? process.env.NEXT_PUBLIC_APPS_SCRIPT_URL ?? '';
 
 /** Coerce an unknown JSON payload into a safe PerfilData object. */
 function normalize(raw: unknown): PerfilData {
@@ -42,6 +48,23 @@ function normalize(raw: unknown): PerfilData {
 }
 
 /**
+ * Parse the Apps Script response. Apps Script sometimes serves JSON with a
+ * text/html content-type (and always via a redirect), so we read the body as
+ * text and JSON.parse it ourselves. If the body is an HTML page (e.g. a Google
+ * sign-in screen because access isn't "Anyone"), we surface a clear error.
+ */
+function parseBody(body: string): unknown {
+  const trimmed = body.trim();
+  if (trimmed.startsWith('<')) {
+    throw new Error(
+      'La respuesta del Apps Script es HTML, no JSON. Revisa que la implementación ' +
+        'tenga acceso "Cualquier persona" y que sea la última versión implementada.',
+    );
+  }
+  return JSON.parse(trimmed);
+}
+
+/**
  * Fetch the profile for a given data row (1-based). Falls back to the sample on
  * any failure so the page never breaks.
  */
@@ -51,19 +74,22 @@ export async function getPerfil(fila = 1): Promise<PerfilData> {
   try {
     const url = new URL(APPS_SCRIPT_URL);
     url.searchParams.set('fila', String(fila));
-    url.searchParams.set('format', 'json');
 
     const res = await fetch(url.toString(), {
+      redirect: 'follow',
+      headers: { Accept: 'application/json' },
       // Revalidate periodically; the Apps Script layer also caches briefly.
       next: { revalidate: 30 },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    const perfil = normalize(json);
+
+    const perfil = normalize(parseBody(await res.text()));
     // If the backend returned nothing usable, prefer the sample.
     if (!perfil.puesto && !perfil.error) return SAMPLE_PERFIL;
     return perfil;
   } catch {
+    // Silent fallback keeps the page alive; use ?debug=1 on the Apps Script URL
+    // to diagnose the backend directly.
     return SAMPLE_PERFIL;
   }
 }

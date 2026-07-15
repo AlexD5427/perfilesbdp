@@ -14,6 +14,11 @@ const PALETTES: Record<'light' | 'dark', [string, string, string, string]> = {
   light: ['#8fc4ec', '#bfe6f2', '#bfe6cf', '#e7f0fb'],
 };
 
+const PARTICLE: Record<'light' | 'dark', string> = {
+  dark: '#9fe6f5',
+  light: '#3a7fb5',
+};
+
 export function BackgroundLayer() {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -22,5 +27,5 @@ export function BackgroundLayer() {
   // Avoid a hydration mismatch: render the dark palette first (matches default
   // theme), then swap to the resolved one after mount.
   const key = mounted && resolvedTheme === 'light' ? 'light' : 'dark';
-  return <LiquidBackground colors={PALETTES[key]} />;
+  return <LiquidBackground colors={PALETTES[key]} particleColor={PARTICLE[key]} />;
 }

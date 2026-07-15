@@ -84,14 +84,17 @@ se muestra como **dos** elementos, conservando las comas internas.
 > Las columnas `area_cargo` y `gestion_bdp` ya **no se muestran** (se siguen
 > leyendo por compatibilidad).
 
-### Imágenes
+### Imágenes (carrusel)
 
 Pega hasta **10** URLs públicas de imágenes en `link_img_1` … `link_img_10`.
 Puedes dejar celdas vacías: la página **ignora automáticamente** las vacías y
-solo carga las que tienen enlace. Se admite cualquier formato que entienda el
-navegador (jpg, png, webp, avif, gif, svg) y las imágenes cargan de forma
-progresiva (placeholder + desenfoque que se desvanece) para máxima rapidez y
-fiabilidad.
+solo carga las que tienen enlace. Las imágenes se muestran en un **carrusel
+premium** (estilo *coverflow*) con arrastre/deslizamiento, autoavance pausable,
+flechas, puntos y navegación con teclado. Se admite cualquier formato que
+entienda el navegador (jpg, png, webp, avif, gif, svg) y las imágenes cargan de
+forma progresiva (placeholder + desenfoque que se desvanece) para máxima rapidez
+y fiabilidad. El backend detecta las columnas de imagen de forma flexible
+(`link_img_1`, `Link Img 1`, `imagen_1`, `img1`, …).
 
 ---
 
@@ -104,22 +107,38 @@ como **JSON**.
 2. Pega el contenido de `apps-script/Code.gs` y de `apps-script/appsscript.json`.
 3. **Implementar ▸ Nueva implementación ▸ Aplicación web** (ejecutar como tú;
    acceso: cualquier persona). Copia la URL `/exec`.
-4. En Vercel (o en `.env.local`) define:
+4. En Vercel (o en `.env.local`) define **una** de estas variables (se prefiere
+   la de servidor, `APPS_SCRIPT_URL`):
 
    ```bash
+   APPS_SCRIPT_URL="https://script.google.com/macros/s/XXXX/exec"
+   # o, alternativa pública (requiere rebuild al cambiarla):
    NEXT_PUBLIC_APPS_SCRIPT_URL="https://script.google.com/macros/s/XXXX/exec"
    ```
 
 La app hará `fetch` a esa URL en el servidor (con revalidación cada 30 s).
 Parámetro opcional `?fila=N` en la URL de la app para elegir la fila de datos.
 
+### Si no extrae datos (solución de problemas)
+
+1. **Vuelve a implementar.** Apps Script sirve la **última versión implementada**,
+   no el código guardado. Tras pegar el código: **Implementar ▸ Gestionar
+   implementaciones ▸ (lápiz) ▸ Versión: "Nueva versión" ▸ Implementar**.
+2. **Acceso "Cualquier persona".** La implementación debe permitir acceso a
+   *Cualquier persona* (no "con cuenta de Google"), o el `fetch` recibe una
+   página de inicio de sesión HTML en vez de JSON.
+3. **Modo diagnóstico.** Abre en el navegador `…/exec?debug=1`: el JSON incluirá
+   `_debug` con la pestaña usada, el total de filas, **las cabeceras detectadas**
+   y cuántas imágenes encontró. Si una columna no aparece, revisa su nombre
+   (el backend acepta variantes: mayúsculas, tildes, espacios y guiones).
+4. **Separadores.** Recuerda separar varios elementos con `|` (no comas).
+
 ---
 
 ## Despliegue en Vercel
 
 1. Importa el repositorio en Vercel (framework detectado: **Next.js**).
-2. Añade la variable `NEXT_PUBLIC_APPS_SCRIPT_URL` (opcional; sin ella se ve el
-   ejemplo).
+2. Añade la variable `APPS_SCRIPT_URL` (opcional; sin ella se ve el ejemplo).
 3. Deploy. No requiere configuración adicional.
 
 ---
