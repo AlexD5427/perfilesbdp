@@ -1,0 +1,365 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   DESIGN TOKENS
+   Colors are space-separated RGB channels so Tailwind's
+   rgb(var(--token) / <alpha>) works. Theme switching only remaps these.
+   ========================================================================== */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: 231 240 251;
+  --surface: 255 255 255;
+  --ink: 12 32 58;
+  --ink-soft: 51 74 104;
+  --ink-dim: 96 118 145;
+
+  --primary: 0 74 143;
+  --blue: 0 91 170;
+  --cyan: 0 150 190;
+  --green: 0 150 78;
+  --border: 12 32 58;
+
+  /* Liquid Glass */
+  --glass-tint: 255 255 255;
+  --glass-alpha: 0.55;
+  --glass-alpha-strong: 0.7;
+  --glass-border: 255 255 255;
+  --glass-border-alpha: 0.75;
+  --glass-highlight: 255 255 255;
+  --glass-highlight-alpha: 0.85;
+  --glass-blur: 20px;
+  --glass-saturate: 165%;
+  --glass-shadow: 12 30 60;
+  --glass-shadow-alpha: 0.16;
+
+  /* Ambient background gradient stops */
+  --amb-1: 213 231 249;
+  --amb-2: 231 240 251;
+  --amb-3: 243 248 255;
+  --amb-glow: 0 150 190;
+
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2.25rem;
+
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --font-sans: 'Exo 2', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Exo 2', system-ui, sans-serif;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: 0 18 41;
+  --surface: 8 26 51;
+  --ink: 234 243 255;
+  --ink-soft: 185 203 224;
+  --ink-dim: 139 163 191;
+
+  --primary: 79 168 235;
+  --blue: 0 130 210;
+  --cyan: 90 210 240;
+  --green: 45 200 120;
+  --border: 190 205 235;
+
+  --glass-tint: 26 44 74;
+  --glass-alpha: 0.42;
+  --glass-alpha-strong: 0.6;
+  --glass-border: 190 205 235;
+  --glass-border-alpha: 0.22;
+  --glass-highlight: 220 235 255;
+  --glass-highlight-alpha: 0.18;
+  --glass-blur: 22px;
+  --glass-saturate: 155%;
+  --glass-shadow: 0 0 0;
+  --glass-shadow-alpha: 0.5;
+
+  --amb-1: 0 38 79;
+  --amb-2: 0 27 58;
+  --amb-3: 0 18 41;
+  --amb-glow: 0 91 170;
+}
+
+/* High-contrast / reduced-transparency accessibility overrides. */
+[data-transparency='reduced'],
+[data-contrast='high'] {
+  --glass-alpha: 1;
+  --glass-alpha-strong: 1;
+  --glass-highlight-alpha: 0;
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
+}
+[data-contrast='high'][data-theme='light'] {
+  --ink: 0 0 0;
+  --border: 0 0 0;
+}
+[data-contrast='high'][data-theme='dark'] {
+  --ink: 255 255 255;
+  --border: 255 255 255;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+  * {
+    border-color: rgb(var(--border) / 0.14);
+  }
+  html {
+    font-size: calc(100% * var(--a11y-font-scale, 1));
+    -webkit-text-size-adjust: 100%;
+    /* Native scroll stays; Lenis enhances smoothness when motion is allowed. */
+  }
+  body {
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: rgb(var(--cyan) / 0.35);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--cyan));
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  [data-focus='enhanced'] :focus-visible {
+    outline: 3px solid rgb(var(--cyan)) !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 6px rgb(var(--cyan) / 0.3) !important;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Respect OS + in-app reduced motion. */
+  [data-motion='reduced'] *,
+  [data-motion='reduced'] *::before,
+  [data-motion='reduced'] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   LIQUID GLASS
+   ========================================================================== */
+@layer components {
+  .glass {
+    position: relative;
+    background-color: rgb(var(--glass-tint) / var(--glass-alpha));
+    border: 1px solid rgb(var(--glass-border) / var(--glass-border-alpha));
+    border-radius: var(--radius-2xl);
+    box-shadow:
+      0 2px 8px rgb(var(--glass-shadow) / calc(var(--glass-shadow-alpha) * 0.6)),
+      0 24px 60px rgb(var(--glass-shadow) / var(--glass-shadow-alpha)),
+      inset 0 1px 0 rgb(var(--glass-highlight) / var(--glass-highlight-alpha));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    isolation: isolate;
+  }
+  .glass-strong {
+    background-color: rgb(var(--glass-tint) / var(--glass-alpha-strong));
+  }
+
+  /* Refraction highlight: a bright hairline on the top edge. */
+  .glass-edge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      160deg,
+      rgb(var(--glass-highlight) / var(--glass-highlight-alpha)),
+      rgb(var(--glass-highlight) / 0) 45%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Moving specular sheen — the "liquid". */
+  .glass-sheen {
+    overflow: hidden;
+  }
+  .glass-sheen::after {
+    content: '';
+    position: absolute;
+    inset: -40% -10%;
+    z-index: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgb(var(--glass-highlight) / 0.3) 48%,
+      rgb(var(--glass-highlight) / 0) 60%
+    );
+    background-size: 250% 250%;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    opacity: 0.6;
+  }
+  :not([data-motion='reduced']) .glass-sheen::after {
+    animation: sheen 9s ease-in-out infinite;
+  }
+  [data-transparency='reduced'] .glass-sheen::after {
+    display: none;
+  }
+  @keyframes sheen {
+    0% { background-position: 120% 0; }
+    55%, 100% { background-position: -40% 0; }
+  }
+
+  /* Fallback: no backdrop-filter support -> solid surface. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: rgb(var(--glass-tint) / 0.96);
+    }
+  }
+}
+
+/* ==========================================================================
+   UTILITIES
+   ========================================================================== */
+@layer utilities {
+  /* Wide but not edge-to-edge; generous fluid gutters on large screens. */
+  .container-wide {
+    width: 100%;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 5vw, 4.5rem);
+  }
+
+  .text-gradient {
+    background: linear-gradient(
+      100deg,
+      rgb(var(--ink)) 0%,
+      rgb(var(--cyan)) 55%,
+      rgb(var(--green)) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  :not([data-motion='reduced']) .text-gradient-animated {
+    animation: gradient-pan 10s ease-in-out infinite;
+  }
+  @keyframes gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .glow {
+    text-shadow: 0 0 30px rgb(var(--cyan) / 0.45), 0 8px 40px rgb(var(--blue) / 0.3);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* Primary CTA — gradient pill with sheen + hover lift. */
+  .btn-primary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1rem 2.25rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    color: #fff;
+    background: linear-gradient(
+      100deg,
+      rgb(var(--primary)),
+      rgb(var(--blue)) 40%,
+      rgb(var(--cyan)) 78%,
+      rgb(var(--green))
+    );
+    background-size: 220% 100%;
+    background-position: 0% 0;
+    box-shadow: 0 16px 40px rgb(var(--blue) / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.5);
+    transition:
+      transform 0.35s var(--ease-spring),
+      background-position 0.6s var(--ease-out),
+      box-shadow 0.35s var(--ease-out);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.02);
+    background-position: 100% 0;
+    box-shadow: 0 24px 56px rgb(var(--cyan) / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  }
+  .btn-primary:active {
+    transform: translateY(-1px) scale(0.99);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 45%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(120deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    transform: skewX(-20deg);
+  }
+  :not([data-motion='reduced']) .btn-primary::before {
+    animation: shine 4.5s ease-in-out infinite;
+  }
+  @keyframes shine {
+    0% { left: -60%; }
+    55%, 100% { left: 130%; }
+  }
+
+  /* Ghost / secondary button */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 1.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+    color: rgb(var(--ink));
+    border: 1px solid rgb(var(--border) / 0.25);
+    background: rgb(var(--surface) / 0.35);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: transform 0.3s var(--ease-out), background-color 0.3s;
+  }
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+    background: rgb(var(--surface) / 0.6);
+  }
+}
