@@ -1,10 +1,13 @@
+import { GraduationCap, BookOpen, Briefcase, Target, Wrench, Sparkles } from 'lucide-react';
 import { getPerfil } from '@/lib/data';
+import { partes } from '@/lib/parse';
 import { BackgroundLayer } from '@/components/BackgroundLayer';
 import { TopDock } from '@/components/TopDock';
 import { Hero } from '@/components/Hero';
 import { ProfileGallery } from '@/components/ProfileGallery';
 import { SectionHead, InfoCard, ItemList, ExperienceList } from '@/components/content-sections';
 import { FinalCta } from '@/components/FinalCta';
+import { Footer } from '@/components/Footer';
 import { AccessibilityPanel } from '@/components/a11y/AccessibilityPanel';
 import { CursorGlow } from '@/components/CursorGlow';
 
@@ -36,6 +39,8 @@ export default async function Page({
     );
   }
 
+  const count = (v: string) => partes(v).length;
+
   return (
     <>
       <BackgroundLayer />
@@ -47,41 +52,80 @@ export default async function Page({
 
         <ProfileGallery images={perfil.imagenes} />
 
-        <div id="requisitos" className="container-wide flex flex-col gap-20 pb-8 sm:gap-28">
+        <div id="requisitos" className="container-wide flex scroll-mt-28 flex-col gap-24 pb-8 sm:gap-32">
           {/* FORMACIÓN */}
-          <section>
-            <SectionHead num="01" title="Formación Académica Mínima Requerida" />
+          <section id="formacion" className="scroll-mt-28">
+            <SectionHead
+              num="01"
+              title="Formación Académica Mínima Requerida"
+              icon={<GraduationCap className="h-7 w-7" aria-hidden />}
+            />
             <div className="grid gap-5 md:grid-cols-2">
-              <InfoCard title="Formación Principal">
+              <InfoCard
+                title="Formación Principal"
+                icon={<GraduationCap className="h-4 w-4" aria-hidden />}
+                count={count(perfil.formacion_principal)}
+              >
                 <ItemList value={perfil.formacion_principal} />
               </InfoCard>
-              <InfoCard title="Formación Complementaria" delay={0.1}>
+              <InfoCard
+                title="Formación Complementaria"
+                delay={0.1}
+                icon={<BookOpen className="h-4 w-4" aria-hidden />}
+                count={count(perfil.formacion_complementaria)}
+              >
                 <ItemList value={perfil.formacion_complementaria} />
               </InfoCard>
             </div>
           </section>
 
           {/* EXPERIENCIA */}
-          <section>
-            <SectionHead num="02" title="Experiencia Mínima Requerida" />
+          <section id="experiencia" className="scroll-mt-28">
+            <SectionHead
+              num="02"
+              title="Experiencia Mínima Requerida"
+              icon={<Briefcase className="h-7 w-7" aria-hidden />}
+            />
             <div className="grid gap-5 md:grid-cols-2">
-              <InfoCard title="Experiencia General">
+              <InfoCard
+                title="Experiencia General"
+                icon={<Briefcase className="h-4 w-4" aria-hidden />}
+                count={count(perfil.experiencia_general)}
+              >
                 <ExperienceList value={perfil.experiencia_general} />
               </InfoCard>
-              <InfoCard title="Experiencia Específica" delay={0.1}>
+              <InfoCard
+                title="Experiencia Específica"
+                delay={0.1}
+                icon={<Target className="h-4 w-4" aria-hidden />}
+                count={count(perfil.experiencia_especifica)}
+              >
                 <ExperienceList value={perfil.experiencia_especifica} />
               </InfoCard>
             </div>
           </section>
 
           {/* CONOCIMIENTOS */}
-          <section>
-            <SectionHead num="03" title="Conocimientos Mínimos Complementarios" />
+          <section id="conocimientos" className="scroll-mt-28">
+            <SectionHead
+              num="03"
+              title="Conocimientos Mínimos Complementarios"
+              icon={<Wrench className="h-7 w-7" aria-hidden />}
+            />
             <div className="grid gap-5 md:grid-cols-2">
-              <InfoCard title="Técnicos">
+              <InfoCard
+                title="Técnicos"
+                icon={<Wrench className="h-4 w-4" aria-hidden />}
+                count={count(perfil.conocimientos_tecnicos)}
+              >
                 <ItemList value={perfil.conocimientos_tecnicos} />
               </InfoCard>
-              <InfoCard title="Genéricos" delay={0.1}>
+              <InfoCard
+                title="Genéricos"
+                delay={0.1}
+                icon={<Sparkles className="h-4 w-4" aria-hidden />}
+                count={count(perfil.conocimientos_genericos)}
+              >
                 <ItemList value={perfil.conocimientos_genericos} />
               </InfoCard>
             </div>
@@ -89,6 +133,7 @@ export default async function Page({
         </div>
 
         <FinalCta link={perfil.link} />
+        <Footer link={perfil.link} />
       </main>
 
       <AccessibilityPanel />

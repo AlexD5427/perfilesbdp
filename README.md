@@ -91,7 +91,12 @@ Puedes dejar celdas vacías: la página **ignora automáticamente** las vacías 
 solo carga las que tienen enlace. Se admite cualquier formato que entienda el
 navegador (jpg, png, webp, avif, gif, svg) y las imágenes cargan de forma
 progresiva (placeholder + desenfoque que se desvanece) para máxima rapidez y
-fiabilidad.
+fiabilidad. Al hacer clic en cualquier imagen se abre un **visor ampliado**
+(lightbox) con navegación por teclado.
+
+> Cuando **no** hay backend conectado, la galería muestra unas imágenes de
+> ejemplo **incluidas en el repositorio** (`public/demo/`), de modo que la vista
+> previa es siempre visible aunque no haya conexión a hosts externos.
 
 ---
 
@@ -120,7 +125,23 @@ Parámetro opcional `?fila=N` en la URL de la app para elegir la fila de datos.
 1. Importa el repositorio en Vercel (framework detectado: **Next.js**).
 2. Añade la variable `NEXT_PUBLIC_APPS_SCRIPT_URL` (opcional; sin ella se ve el
    ejemplo).
-3. Deploy. No requiere configuración adicional.
+3. Deploy. El repo incluye un [`vercel.json`](vercel.json) que fija el framework
+   a `nextjs` y el comando de build, así que no requiere configuración adicional.
+
+### Solución de problemas · `404: DEPLOYMENT_NOT_FOUND`
+
+Este error **no proviene del código** (el proyecto compila con `npm run build`);
+lo devuelve Vercel cuando la URL que visitas **no apunta a un despliegue de
+producción vivo**. Suele ocurrir cuando el proyecto pasó de ser un sitio HTML
+estático a una app Next.js y la configuración quedó desincronizada, o cuando el
+último despliegue se eliminó. Para resolverlo:
+
+1. En Vercel ▸ **Project ▸ Settings ▸ Build & Deployment**, confirma que el
+   **Framework Preset** sea **Next.js** (el `vercel.json` ya lo fuerza).
+2. En **Settings ▸ Git**, verifica que la **Production Branch** sea `main`.
+3. Lanza un **Redeploy** del último commit de `main` (o haz push a `main`).
+4. Usa siempre la **URL de producción** del proyecto (Domains), no un enlace de
+   un despliegue viejo/borrado.
 
 ---
 

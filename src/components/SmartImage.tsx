@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ImageOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 /**
@@ -10,9 +11,15 @@ import { cn } from '@/lib/cn';
  * Sheet, so we can't rely on the Next.js image optimizer (which needs each host
  * whitelisted). Instead we use a native <img> with:
  *  - lazy loading + async decoding for speed,
- *  - a blurred placeholder that fades out on load,
- *  - graceful handling of broken links (shows a subtle fallback),
+ *  - a shimmering placeholder that fades out on load,
+ *  - a clean, intentional fallback for broken links,
  * supporting any format the browser understands (jpg/png/webp/avif/gif/svg).
+ *
+ * Note the mount-time `complete` check: if the browser finishes loading the
+ * image (e.g. from cache, or a tiny local asset) BEFORE React attaches the
+ * `onLoad` handler, that event never fires. Without this check the image would
+ * stay stuck at opacity 0 and the tile would look empty — a subtle but very
+ * visible bug. We reconcile the real <img> state on mount to avoid it.
  */
 export function SmartImage({
   src,
@@ -27,8 +34,20 @@ export function SmartImage({
   priority?: boolean;
   sizes?: string;
 }) {
+  const imgRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  // Reconcile with the real element state on mount (handles the cached-image
+  // race where onLoad/onError may have already fired).
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    if (img.complete) {
+      if (img.naturalWidth > 0) setLoaded(true);
+      else setFailed(true);
+    }
+  }, [src]);
 
   return (
     <div className={cn('relative overflow-hidden bg-surface/40', className)}>
@@ -36,7 +55,7 @@ export function SmartImage({
       {!loaded && !failed && (
         <div
           aria-hidden
-          className="absolute inset-0 animate-pulse bg-gradient-to-br from-blue/20 to-cyan/10"
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-blue/25 via-cyan/10 to-green/15"
         />
       )}
       {failed ? (
@@ -44,15 +63,15 @@ export function SmartImage({
           aria-hidden
           className="absolute inset-0 grid place-items-center bg-gradient-to-br from-blue/25 to-green/15 text-ink-dim"
         >
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <rect x="3" y="3" width="18" height="18" rx="3" />
-            <circle cx="9" cy="9" r="2" />
-            <path d="m21 15-5-5L5 21" />
-          </svg>
+          <div className="flex flex-col items-center gap-2 px-4 text-center">
+            <ImageOff className="h-9 w-9 opacity-70" aria-hidden />
+            <span className="text-xs font-medium">Imagen no disponible</span>
+          </div>
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           sizes={sizes}

@@ -3,7 +3,11 @@ import type { PerfilData } from './types';
 /**
  * Sample profile used when no backend is configured (local dev / preview) or
  * when the backend request fails. Multi-item fields use the PIPE separator "|".
- * Images point to public, widely-supported formats.
+ *
+ * The images point to locally bundled, brand-aligned assets under
+ * `public/demo/` so the preview is deterministic and never depends on an
+ * external image host being reachable (useful on Vercel before the sheet is
+ * connected). Real deployments replace these with the `link_img_*` URLs.
  */
 export const SAMPLE_PERFIL: PerfilData = {
   convocatoria: 'Convocatoria',
@@ -24,10 +28,10 @@ export const SAMPLE_PERFIL: PerfilData = {
     'Orientación al cliente y vocación de servicio | Trabajo en equipo | Comunicación efectiva | Ética e integridad profesional',
   link: 'https://www.bdp.com.bo/',
   imagenes: [
-    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1600&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1554469384-e58fac16e23a?q=80&w=1600&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1600&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=1600&auto=format&fit=crop',
+    '/demo/oficina-1.svg',
+    '/demo/credito-2.svg',
+    '/demo/equipo-3.svg',
+    '/demo/crecimiento-4.svg',
   ],
   fila: 1,
   error: '',

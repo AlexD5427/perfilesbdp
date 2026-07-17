@@ -11,36 +11,40 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg: 231 240 251;
+  --bg: 226 238 250;
   --surface: 255 255 255;
-  --ink: 12 32 58;
-  --ink-soft: 51 74 104;
-  --ink-dim: 96 118 145;
+  --ink: 9 27 51;
+  --ink-soft: 46 68 98;
+  --ink-dim: 92 114 142;
 
   --primary: 0 74 143;
   --blue: 0 91 170;
-  --cyan: 0 150 190;
+  --cyan: 0 143 184;
   --green: 0 150 78;
   --border: 12 32 58;
 
   /* Liquid Glass */
   --glass-tint: 255 255 255;
-  --glass-alpha: 0.55;
-  --glass-alpha-strong: 0.7;
+  --glass-alpha: 0.58;
+  --glass-alpha-strong: 0.74;
   --glass-border: 255 255 255;
-  --glass-border-alpha: 0.75;
+  --glass-border-alpha: 0.8;
   --glass-highlight: 255 255 255;
-  --glass-highlight-alpha: 0.85;
-  --glass-blur: 20px;
-  --glass-saturate: 165%;
+  --glass-highlight-alpha: 0.9;
+  --glass-blur: 22px;
+  --glass-saturate: 170%;
   --glass-shadow: 12 30 60;
-  --glass-shadow-alpha: 0.16;
+  --glass-shadow-alpha: 0.14;
 
   /* Ambient background gradient stops */
   --amb-1: 213 231 249;
   --amb-2: 231 240 251;
   --amb-3: 243 248 255;
   --amb-glow: 0 150 190;
+
+  /* Decorative pattern ink */
+  --pattern: 12 32 58;
+  --pattern-alpha: 0.05;
 
   --radius-xl: 1.25rem;
   --radius-2xl: 1.75rem;
@@ -56,34 +60,37 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: 0 18 41;
-  --surface: 8 26 51;
-  --ink: 234 243 255;
-  --ink-soft: 185 203 224;
-  --ink-dim: 139 163 191;
+  --bg: 0 16 37;
+  --surface: 10 28 54;
+  --ink: 235 244 255;
+  --ink-soft: 188 206 227;
+  --ink-dim: 140 164 192;
 
-  --primary: 79 168 235;
-  --blue: 0 130 210;
-  --cyan: 90 210 240;
-  --green: 45 200 120;
+  --primary: 88 176 240;
+  --blue: 0 138 220;
+  --cyan: 96 214 244;
+  --green: 52 208 128;
   --border: 190 205 235;
 
-  --glass-tint: 26 44 74;
-  --glass-alpha: 0.42;
-  --glass-alpha-strong: 0.6;
+  --glass-tint: 24 44 76;
+  --glass-alpha: 0.44;
+  --glass-alpha-strong: 0.64;
   --glass-border: 190 205 235;
-  --glass-border-alpha: 0.22;
+  --glass-border-alpha: 0.24;
   --glass-highlight: 220 235 255;
-  --glass-highlight-alpha: 0.18;
-  --glass-blur: 22px;
-  --glass-saturate: 155%;
+  --glass-highlight-alpha: 0.2;
+  --glass-blur: 24px;
+  --glass-saturate: 160%;
   --glass-shadow: 0 0 0;
   --glass-shadow-alpha: 0.5;
 
   --amb-1: 0 38 79;
   --amb-2: 0 27 58;
   --amb-3: 0 18 41;
-  --amb-glow: 0 91 170;
+  --amb-glow: 0 110 190;
+
+  --pattern: 150 190 240;
+  --pattern-alpha: 0.06;
 }
 
 /* High-contrast / reduced-transparency accessibility overrides. */
@@ -97,10 +104,12 @@
 }
 [data-contrast='high'][data-theme='light'] {
   --ink: 0 0 0;
+  --ink-soft: 20 20 20;
   --border: 0 0 0;
 }
 [data-contrast='high'][data-theme='dark'] {
   --ink: 255 255 255;
+  --ink-soft: 235 235 235;
   --border: 255 255 255;
 }
 
@@ -114,6 +123,7 @@
   html {
     font-size: calc(100% * var(--a11y-font-scale, 1));
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
     /* Native scroll stays; Lenis enhances smoothness when motion is allowed. */
   }
   body {
@@ -157,6 +167,9 @@
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-motion='reduced'] html {
     scroll-behavior: auto !important;
   }
 }
@@ -232,6 +245,39 @@
     55%, 100% { background-position: -40% 0; }
   }
 
+  /* Interactive card lift shared by info/gallery cards. */
+  .card-lift {
+    transition:
+      transform 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out);
+    will-change: transform;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    border-color: rgb(var(--cyan) / 0.45);
+    box-shadow:
+      0 6px 14px rgb(var(--glass-shadow) / calc(var(--glass-shadow-alpha) * 0.7)),
+      0 34px 80px rgb(var(--glass-shadow) / calc(var(--glass-shadow-alpha) + 0.05)),
+      inset 0 1px 0 rgb(var(--glass-highlight) / var(--glass-highlight-alpha));
+  }
+
+  /* Small pill / chip. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgb(var(--ink-soft));
+    background: rgb(var(--surface) / 0.4);
+    border: 1px solid rgb(var(--border) / 0.16);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
   /* Fallback: no backdrop-filter support -> solid surface. */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass {
@@ -247,7 +293,7 @@
   /* Wide but not edge-to-edge; generous fluid gutters on large screens. */
   .container-wide {
     width: 100%;
-    max-width: 96rem;
+    max-width: 90rem;
     margin-inline: auto;
     padding-inline: clamp(1rem, 5vw, 4.5rem);
   }
@@ -264,6 +310,13 @@
     background-clip: text;
     color: transparent;
   }
+  /* Pure-brand gradient (no ink), for eyebrows and accents. */
+  .text-gradient-brand {
+    background: linear-gradient(100deg, rgb(var(--blue)), rgb(var(--cyan)) 55%, rgb(var(--green)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
   :not([data-motion='reduced']) .text-gradient-animated {
     animation: gradient-pan 10s ease-in-out infinite;
   }
@@ -273,7 +326,23 @@
   }
 
   .glow {
-    text-shadow: 0 0 30px rgb(var(--cyan) / 0.45), 0 8px 40px rgb(var(--blue) / 0.3);
+    text-shadow: 0 0 30px rgb(var(--cyan) / 0.4), 0 8px 40px rgb(var(--blue) / 0.28);
+  }
+
+  /* Subtle dotted grid texture layered behind content for depth. */
+  .bg-grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(
+      rgb(var(--pattern) / var(--pattern-alpha)) 1px,
+      transparent 1px
+    );
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
+    pointer-events: none;
   }
 
   .sr-only {
@@ -356,10 +425,19 @@
     background: rgb(var(--surface) / 0.35);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
-    transition: transform 0.3s var(--ease-out), background-color 0.3s;
+    transition: transform 0.3s var(--ease-out), background-color 0.3s, border-color 0.3s;
   }
   .btn-ghost:hover {
     transform: translateY(-2px);
     background: rgb(var(--surface) / 0.6);
+    border-color: rgb(var(--cyan) / 0.4);
+  }
+
+  @keyframes float-soft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  :not([data-motion='reduced']) .animate-float-soft {
+    animation: float-soft 6s ease-in-out infinite;
   }
 }
