@@ -1,6 +1,6 @@
 # Perfil de Cargo · BDP S.A.M.
 
-Web **premium** (una sola vista) que muestra el **perfil de un cargo** del
+Web **premium por paneles** que muestra el **perfil de un cargo** del
 **Banco de Desarrollo Productivo BDP S.A.M.** durante una convocatoria.
 
 Antes era una página HTML servida por Google Apps Script. Ahora es una
@@ -8,13 +8,28 @@ aplicación **Next.js 15 + React 19** lista para desplegar en **Vercel**, que se
 **alimenta de la misma hoja de cálculo** a través de un backend de Apps Script
 convertido en **API JSON**.
 
+La página ya no se recorre como un documento largo: se navega por **cinco
+paneles a pantalla completa** — **Inicio · Formación · Experiencia ·
+Conocimientos · Postulación** — con un **riel de navegación** a la derecha que se
+revela a medida que se avanza y permite saltar a cualquier sección vista.
+
 El diseño sigue la línea **Liquid Glass** (transparencias, desenfoque, reflejos)
 con:
 
-- **React Three Fiber / Three.js** — fondo de degradado líquido animado (shader).
-- **Framer Motion** — animaciones de entrada, títulos por letras, microinteracciones.
-- **GSAP + ScrollTrigger** — galería reactiva al scroll con parallax.
-- **Lenis** — scroll suave "nativo" sincronizado con GSAP.
+- **React Three Fiber / Three.js** — fondo dinámico de **circuitos**: una red de
+  puntos interconectados y hexágonos (el motivo de la marca) que reacciona al
+  puntero y **cambia de ángulo, color y densidad según el panel activo**, con
+  profundidad de campo. Optimizado para ~60 fps (conteo adaptativo, DPR acotado,
+  pausa con la pestaña oculta).
+- **Carrusel de fotos** — banda de imágenes que se desplaza de forma continua y
+  elegante **detrás** del panel de inicio y **por delante** del fondo 3D. Se
+  adapta a cualquier tamaño/relación de aspecto (1 a 10 fotos) y muestra un
+  esqueleto de carga solo si una imagen tarda.
+- **Framer Motion** — entradas/salidas coreografiadas entre paneles, títulos que
+  se despliegan y microinteracciones.
+- **Lenis** — scroll suave en escritorio con un **asentamiento magnético** hacia
+  el panel más cercano; en táctil/`reduced-motion` se usa el scroll nativo con
+  ajuste por proximidad.
 - **Tema claro/oscuro** de alta calidad y un **centro de accesibilidad** completo.
 - **Storybook** — documentación aislada de los componentes de UI.
 
@@ -27,7 +42,7 @@ con:
 | Framework | Next.js 15 (App Router) + React 19 |
 | Lenguaje | TypeScript (estricto) |
 | Estilos | Tailwind CSS + CSS custom properties (tokens) |
-| Movimiento | Framer Motion · GSAP/ScrollTrigger · Lenis |
+| Movimiento | Framer Motion · Lenis (scroll suave + snap) |
 | 3D / WebGL | Three.js vía @react-three/fiber |
 | Temas | next-themes (claro/oscuro/sistema) |
 | Componentes | Storybook (Vite) |
@@ -77,9 +92,9 @@ se muestra como **dos** elementos, conservando las comas internas.
 | Experiencia Específica | `experiencia_especifica` |
 | Conocimientos Técnicos | `conocimientos_tecnicos` |
 | Conocimientos Genéricos | `conocimientos_genéricos` |
-| Botón "Postularme" | `link_evaluar` |
-| Cargo (chip) | `puesto_bdp` |
-| Imágenes de la galería | `link_img_1` … `link_img_10` |
+| Botón "Postularme" (panel final) | `link_evaluar` |
+| Cargo (título del panel de inicio) | `puesto_bdp` |
+| Imágenes del carrusel | `link_img_1` … `link_img_10` |
 
 > Las columnas `area_cargo` y `gestion_bdp` ya **no se muestran** (se siguen
 > leyendo por compatibilidad).
@@ -89,12 +104,16 @@ se muestra como **dos** elementos, conservando las comas internas.
 Pega hasta **10** URLs públicas de imágenes en `link_img_1` … `link_img_10`.
 Puedes dejar celdas vacías: la página **ignora automáticamente** las vacías y
 solo carga las que tienen enlace. Se admite cualquier formato que entienda el
-navegador (jpg, png, webp, avif, gif, svg) y las imágenes cargan de forma
-progresiva (placeholder + desenfoque que se desvanece) para máxima rapidez y
-fiabilidad. Al hacer clic en cualquier imagen se abre un **visor ampliado**
-(lightbox) con navegación por teclado.
+navegador (jpg, png, webp, avif, gif, svg).
 
-> Cuando **no** hay backend conectado, la galería muestra unas imágenes de
+Las imágenes alimentan el **carrusel del panel de inicio**: una banda que se
+desplaza de forma continua **detrás** del panel de vidrio y del texto, y **por
+delante** del fondo 3D. Cada foto se muestra a una altura uniforme con `width:
+auto`, así que **cualquier relación de aspecto encaja sin recortes ni márgenes
+raros**. Si una imagen tarda en llegar desde su servidor se muestra un esqueleto
+de carga con brillo; si llega rápido, simplemente aparece con un fundido.
+
+> Cuando **no** hay backend conectado, el carrusel muestra unas imágenes de
 > ejemplo **incluidas en el repositorio** (`public/demo/`), de modo que la vista
 > previa es siempre visible aunque no haya conexión a hosts externos.
 
@@ -150,6 +169,14 @@ estático a una app Next.js y la configuración quedó desincronizada, o cuando 
 - Centro de accesibilidad: tamaño de texto, tema, movimiento (respeta
   `prefers-reduced-motion`), alto contraste, reducción de transparencias y foco
   realzado. Las preferencias se aplican **antes del primer pintado**.
-- Todos los efectos pesados (WebGL, sheen, parallax, cursor glow) se **desactivan**
-  bajo movimiento reducido y degradan con elegancia.
-- El fondo WebGL limita el DPR y usa un shader ligero para mantener 60 fps.
+- Todos los efectos pesados (WebGL, carrusel, sheen, parallax, snap) se
+  **desactivan** bajo movimiento reducido: el fondo se sustituye por un degradado
+  estático, el carrusel se congela y el scroll vuelve al nativo. El contenido
+  renderizado en el servidor siempre queda visible.
+- El fondo de circuitos usa **conteo de nodos adaptativo** (según ancho de
+  pantalla y núcleos de CPU), **DPR acotado** y **se pausa** cuando la pestaña
+  está oculta, para sostener ~60 fps en equipos y móviles de distintas gamas.
+- Los paneles miden exactamente una pantalla con `100dvh` y una variable
+  `--app-height` fijada por JS, de modo que la composición se mantiene ordenada
+  ante cambios de ventana, barras del navegador o del sistema y resoluciones
+  personalizadas (multipantalla).
