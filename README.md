@@ -1,134 +1,73 @@
 # Perfil de Cargo · BDP S.A.M.
 
-Web **premium** (una sola vista) que muestra el **perfil de un cargo** del
-**Banco de Desarrollo Productivo BDP S.A.M.** durante una convocatoria.
+Página web premium (una sola vista) para mostrar el **perfil de un cargo** del
+**Banco de Desarrollo Productivo BDP S.A.M.** durante una convocatoria. Los datos
+se leen automáticamente desde la pestaña `perfil_cargo_bdp` de la hoja de cálculo
+de Google conectada, y se sirven mediante **Google Apps Script**.
 
-Antes era una página HTML servida por Google Apps Script. Ahora es una
-aplicación **Next.js 15 + React 19** lista para desplegar en **Vercel**, que se
-**alimenta de la misma hoja de cálculo** a través de un backend de Apps Script
-convertido en **API JSON**.
-
-El diseño sigue la línea **Liquid Glass** (transparencias, desenfoque, reflejos)
-con:
-
-- **React Three Fiber / Three.js** — fondo de degradado líquido animado (shader).
-- **Framer Motion** — animaciones de entrada, títulos por letras, microinteracciones.
-- **GSAP + ScrollTrigger** — galería reactiva al scroll con parallax.
-- **Lenis** — scroll suave "nativo" sincronizado con GSAP.
-- **Tema claro/oscuro** de alta calidad y un **centro de accesibilidad** completo.
-- **Storybook** — documentación aislada de los componentes de UI.
+El diseño sigue la línea **Liquid Glass** (transparencias, desenfoque y reflejos),
+con fondo animado en **Three.js**, animaciones **GSAP**, efectos parallax y
+reactivos al mouse, carrusel de fotos configurable y un botón **“Postularme”**
+que enlaza a la columna `link_evaluar`.
 
 ---
 
-## Stack
+## Estructura del proyecto
 
-| Capa | Tecnología |
+| Archivo | Descripción |
 | --- | --- |
-| Framework | Next.js 15 (App Router) + React 19 |
-| Lenguaje | TypeScript (estricto) |
-| Estilos | Tailwind CSS + CSS custom properties (tokens) |
-| Movimiento | Framer Motion · GSAP/ScrollTrigger · Lenis |
-| 3D / WebGL | Three.js vía @react-three/fiber |
-| Temas | next-themes (claro/oscuro/sistema) |
-| Componentes | Storybook (Vite) |
+| `Code.gs` | Backend: `doGet()` sirve la página e inyecta los datos leídos de la hoja. |
+| `Index.html` | Frontend completo (HTML + CSS + JS): diseño, animaciones y render de datos. |
+| `appsscript.json` | Manifiesto del proyecto de Apps Script (web app pública). |
 
----
-
-## Requisitos
-
-- **Node.js ≥ 20.11**
-- npm
-
-## Comandos
-
-```bash
-npm install          # instalar dependencias
-npm run dev          # desarrollo (http://localhost:3000)
-npm run build        # build de producción
-npm run start        # servir el build
-npm run typecheck    # tsc --noEmit
-npm run lint         # ESLint (next/core-web-vitals)
-npm run storybook    # Storybook (http://localhost:6006)
-```
-
-La app **funciona sin backend**: si no defines la URL de Apps Script, muestra un
-**perfil de ejemplo** para que siempre sea previsualizable (útil en Vercel antes
-de conectar la hoja).
-
----
-
-## Datos y separadores
-
-Los campos con **varios elementos** se separan con la barra vertical **`|`**
-(antes eran comas). El cambio evita que se rompan textos que contienen comas
-dentro de un mismo elemento, p. ej.:
-
-```
-Licenciatura en Economía, Administración de Empresas o afines | Título en provisión nacional
-```
-
-se muestra como **dos** elementos, conservando las comas internas.
+## Datos que se muestran
 
 | Sección en la página | Columna en la hoja |
 | --- | --- |
+| ÁREA | `area_cargo` |
+| PUESTO | `puesto_bdp` |
+| GESTIÓN | `gestion_bdp` |
 | Formación Principal | `formacion_principal` |
 | Formación Complementaria | `formación_complementaria` |
 | Experiencia General | `experiencia_general` |
 | Experiencia Específica | `experiencia_especifica` |
 | Conocimientos Técnicos | `conocimientos_tecnicos` |
 | Conocimientos Genéricos | `conocimientos_genéricos` |
-| Botón "Postularme" | `link_evaluar` |
-| Cargo (chip) | `puesto_bdp` |
-| Imágenes de la galería | `link_img_1` … `link_img_10` |
+| Botón “Postularme” | `link_evaluar` |
 
-> Las columnas `area_cargo` y `gestion_bdp` ya **no se muestran** (se siguen
-> leyendo por compatibilidad).
+> Los campos de formación, experiencia y conocimientos pueden contener **varios
+> elementos separados por comas**: cada elemento se muestra como una línea
+> independiente. En experiencia, el **número de años** al inicio de cada elemento
+> se resalta en tamaño grande.
 
-### Imágenes
+## Cómo publicarlo en Apps Script
 
-Pega hasta **10** URLs públicas de imágenes en `link_img_1` … `link_img_10`.
-Puedes dejar celdas vacías: la página **ignora automáticamente** las vacías y
-solo carga las que tienen enlace. Se admite cualquier formato que entienda el
-navegador (jpg, png, webp, avif, gif, svg) y las imágenes cargan de forma
-progresiva (placeholder + desenfoque que se desvanece) para máxima rapidez y
-fiabilidad.
+1. Abre tu hoja de cálculo en Google Sheets.
+2. Menú **Extensiones ▸ Apps Script**.
+3. Crea (o reemplaza) los archivos con el contenido de este repositorio:
+   - Archivo de script `Code.gs`
+   - Archivo HTML `Index` (pega el contenido de `Index.html`)
+   - `appsscript.json` (activa *Configuración del proyecto ▸ Mostrar archivo de manifiesto* si no lo ves)
+4. Si el proyecto **no** está enlazado a la hoja, pon el ID de la hoja en
+   `CONFIG.SPREADSHEET_ID` dentro de `Code.gs`.
+5. **Implementar ▸ Nueva implementación ▸ Aplicación web**.
+   - *Ejecutar como*: tú mismo.
+   - *Quién tiene acceso*: cualquier persona.
+6. Copia la URL de la aplicación web: esa es la página pública.
 
----
+### Personalización rápida
 
-## Conectar con Google Sheets (Apps Script)
+- **Fotos del carrusel:** edita el arreglo `CONFIG.CARRUSEL` en `Code.gs`.
+- **Mostrar otra fila:** agrega `?fila=2` (o el número que quieras) a la URL.
+- **Nombre de la pestaña:** cambia `CONFIG.SHEET_NAME`.
 
-El backend vive en [`apps-script/Code.gs`](apps-script/Code.gs) y expone la hoja
-como **JSON**.
+## Notas técnicas
 
-1. En tu hoja: **Extensiones ▸ Apps Script**.
-2. Pega el contenido de `apps-script/Code.gs` y de `apps-script/appsscript.json`.
-3. **Implementar ▸ Nueva implementación ▸ Aplicación web** (ejecutar como tú;
-   acceso: cualquier persona). Copia la URL `/exec`.
-4. En Vercel (o en `.env.local`) define:
-
-   ```bash
-   NEXT_PUBLIC_APPS_SCRIPT_URL="https://script.google.com/macros/s/XXXX/exec"
-   ```
-
-La app hará `fetch` a esa URL en el servidor (con revalidación cada 30 s).
-Parámetro opcional `?fila=N` en la URL de la app para elegir la fila de datos.
-
----
-
-## Despliegue en Vercel
-
-1. Importa el repositorio en Vercel (framework detectado: **Next.js**).
-2. Añade la variable `NEXT_PUBLIC_APPS_SCRIPT_URL` (opcional; sin ella se ve el
-   ejemplo).
-3. Deploy. No requiere configuración adicional.
-
----
-
-## Accesibilidad y rendimiento
-
-- Centro de accesibilidad: tamaño de texto, tema, movimiento (respeta
-  `prefers-reduced-motion`), alto contraste, reducción de transparencias y foco
-  realzado. Las preferencias se aplican **antes del primer pintado**.
-- Todos los efectos pesados (WebGL, sheen, parallax, cursor glow) se **desactivan**
-  bajo movimiento reducido y degradan con elegancia.
-- El fondo WebGL limita el DPR y usa un shader ligero para mantener 60 fps.
+- Las cabeceras se buscan de forma **tolerante** (ignora mayúsculas, tildes y
+  espacios/guiones bajos), así que pequeñas variaciones en los nombres de columna
+  no rompen la página.
+- Los datos se **inyectan en el HTML** al renderizar (sin llamadas asíncronas),
+  y se cachean unos segundos para acelerar recargas.
+- Las librerías (Three.js, GSAP, Swiper) se cargan desde CDN y **degradan con
+  elegancia**: si alguna no carga, la página sigue siendo usable y legible.
+- Respeta `prefers-reduced-motion` y desactiva efectos pesados en móvil.
