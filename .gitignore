@@ -31,3 +31,7 @@ yarn-error.log*
 
 # qa scratch
 /_qa_*.mjs
+
+# agent tooling (Notion CLI skill install artifacts)
+/.claude/
+/skills-lock.json

@@ -6,45 +6,49 @@
    DESIGN TOKENS
    Colors are space-separated RGB channels so Tailwind's
    rgb(var(--token) / <alpha>) works. Theme switching only remaps these.
+
+   Brand palette (BDP S.A.M.):
+     primary #004a8f · blue #005baa · cyan #00b0d8 · green #00963f
    ========================================================================== */
 :root,
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg: 226 238 250;
+  --bg: 222 236 250;
   --surface: 255 255 255;
-  --ink: 9 27 51;
-  --ink-soft: 46 68 98;
-  --ink-dim: 92 114 142;
+  --ink: 9 33 58;
+  --ink-soft: 34 66 98;
+  --ink-dim: 78 106 138;
 
   --primary: 0 74 143;
   --blue: 0 91 170;
-  --cyan: 0 143 184;
+  --cyan: 0 141 184;
   --green: 0 150 78;
-  --border: 12 32 58;
+  --border: 12 42 78;
+
+  /* Headline (position title) — elegant premium blue in light theme. */
+  --headline: 6 95 132; /* #065f84 */
+  --headline-glow: 6 95 132;
+  --headline-glow-alpha: 0.14;
 
   /* Liquid Glass */
   --glass-tint: 255 255 255;
   --glass-alpha: 0.58;
-  --glass-alpha-strong: 0.74;
+  --glass-alpha-strong: 0.82;
   --glass-border: 255 255 255;
-  --glass-border-alpha: 0.8;
+  --glass-border-alpha: 0.85;
   --glass-highlight: 255 255 255;
   --glass-highlight-alpha: 0.9;
-  --glass-blur: 22px;
-  --glass-saturate: 170%;
-  --glass-shadow: 12 30 60;
-  --glass-shadow-alpha: 0.14;
+  --glass-blur: 20px;
+  --glass-saturate: 175%;
+  --glass-shadow: 10 34 72;
+  --glass-shadow-alpha: 0.16;
 
-  /* Ambient background gradient stops */
-  --amb-1: 213 231 249;
-  --amb-2: 231 240 251;
-  --amb-3: 243 248 255;
-  --amb-glow: 0 150 190;
-
-  /* Decorative pattern ink */
-  --pattern: 12 32 58;
-  --pattern-alpha: 0.05;
+  /* Ambient scene base gradient stops (behind the WebGL canvas). */
+  --amb-1: 205 227 248;
+  --amb-2: 224 237 251;
+  --amb-3: 238 245 255;
+  --amb-glow: 0 141 184;
 
   --radius-xl: 1.25rem;
   --radius-2xl: 1.75rem;
@@ -60,37 +64,41 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: 0 16 37;
-  --surface: 10 28 54;
-  --ink: 235 244 255;
-  --ink-soft: 188 206 227;
-  --ink-dim: 140 164 192;
+  /* Deep, intense institutional blue — brighter than the old near-black navy,
+     built from the brand primary (#004a8f) family. */
+  --bg: 6 34 68;
+  --surface: 12 40 78;
+  --ink: 233 243 255;
+  --ink-soft: 183 205 230;
+  --ink-dim: 132 160 194;
 
-  --primary: 88 176 240;
-  --blue: 0 138 220;
-  --cyan: 96 214 244;
-  --green: 52 208 128;
-  --border: 190 205 235;
+  --primary: 74 168 235;
+  --blue: 38 132 214;
+  --cyan: 74 205 240;
+  --green: 46 205 126;
+  --border: 176 200 234;
 
-  --glass-tint: 24 44 76;
-  --glass-alpha: 0.44;
-  --glass-alpha-strong: 0.64;
-  --glass-border: 190 205 235;
-  --glass-border-alpha: 0.24;
-  --glass-highlight: 220 235 255;
-  --glass-highlight-alpha: 0.2;
-  --glass-blur: 24px;
-  --glass-saturate: 160%;
-  --glass-shadow: 0 0 0;
+  /* Dark headline keeps the luminous gradient treatment (see .headline-cargo). */
+  --headline: 233 243 255;
+  --headline-glow: 74 205 240;
+  --headline-glow-alpha: 0.32;
+
+  --glass-tint: 18 46 86;
+  --glass-alpha: 0.46;
+  --glass-alpha-strong: 0.72;
+  --glass-border: 176 200 234;
+  --glass-border-alpha: 0.26;
+  --glass-highlight: 210 232 255;
+  --glass-highlight-alpha: 0.22;
+  --glass-blur: 22px;
+  --glass-saturate: 155%;
+  --glass-shadow: 0 8 22;
   --glass-shadow-alpha: 0.5;
 
-  --amb-1: 0 38 79;
-  --amb-2: 0 27 58;
-  --amb-3: 0 18 41;
-  --amb-glow: 0 110 190;
-
-  --pattern: 150 190 240;
-  --pattern-alpha: 0.06;
+  --amb-1: 10 62 120;
+  --amb-2: 7 40 82;
+  --amb-3: 4 22 48;
+  --amb-glow: 0 130 205;
 }
 
 /* High-contrast / reduced-transparency accessibility overrides. */
@@ -101,11 +109,13 @@
   --glass-highlight-alpha: 0;
   --glass-blur: 0px;
   --glass-saturate: 100%;
+  --headline-glow-alpha: 0;
 }
 [data-contrast='high'][data-theme='light'] {
   --ink: 0 0 0;
   --ink-soft: 20 20 20;
   --border: 0 0 0;
+  --headline: 4 60 92;
 }
 [data-contrast='high'][data-theme='dark'] {
   --ink: 255 255 255;
@@ -124,20 +134,22 @@
     font-size: calc(100% * var(--a11y-font-scale, 1));
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    /* Native scroll stays; Lenis enhances smoothness when motion is allowed. */
   }
   body {
     background-color: rgb(var(--bg));
     color: rgb(var(--ink));
     font-family: var(--font-sans);
-    min-height: 100dvh;
+    /* Robust across window/browser-chrome changes: dvh where supported, with a
+       JS-set fallback (--app-height) for older engines. */
+    min-height: 100vh;
+    min-height: var(--app-height, 100dvh);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    line-height: 1.05;
+    line-height: 1.04;
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
@@ -293,9 +305,28 @@
   /* Wide but not edge-to-edge; generous fluid gutters on large screens. */
   .container-wide {
     width: 100%;
-    max-width: 90rem;
+    max-width: 88rem;
     margin-inline: auto;
     padding-inline: clamp(1rem, 5vw, 4.5rem);
+  }
+  /* On phones, reserve room on the right so the navigation rail never overlaps
+     content. */
+  @media (max-width: 640px) {
+    .container-wide {
+      padding-right: 3.5rem;
+    }
+  }
+
+  /* Full-screen panel: exactly one viewport tall, robust to browser chrome. */
+  .panel {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: var(--app-height, 100dvh);
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
   }
 
   .text-gradient {
@@ -310,7 +341,6 @@
     background-clip: text;
     color: transparent;
   }
-  /* Pure-brand gradient (no ink), for eyebrows and accents. */
   .text-gradient-brand {
     background: linear-gradient(100deg, rgb(var(--blue)), rgb(var(--cyan)) 55%, rgb(var(--green)));
     -webkit-background-clip: text;
@@ -325,8 +355,39 @@
     50% { background-position: 100% 50%; }
   }
 
+  /* Position / section headline.
+     A solid, high-contrast fill + soft glow. We intentionally avoid
+     background-clip:text here because the headline text is animated per
+     word/letter (SplitText / TitleReveal) and those transformed spans get their
+     own compositing layer, which breaks an ancestor's text clip and leaves the
+     glyphs invisible. Solid fill renders reliably in every case. */
+  .headline-cargo {
+    color: rgb(var(--ink));
+    -webkit-text-fill-color: rgb(var(--ink));
+  }
+  [data-theme='dark'] .headline-cargo {
+    color: rgb(var(--ink));
+    -webkit-text-fill-color: rgb(var(--ink));
+    text-shadow:
+      0 0 34px rgb(var(--headline-glow) / var(--headline-glow-alpha)),
+      0 10px 44px rgb(var(--blue) / 0.22);
+  }
+  [data-theme='light'] .headline-cargo {
+    color: rgb(var(--headline));
+    -webkit-text-fill-color: rgb(var(--headline));
+    /* Subtle, premium glow — present but never disruptive. */
+    text-shadow:
+      0 1px 0 rgb(255 255 255 / 0.5),
+      0 0 24px rgb(var(--headline-glow) / var(--headline-glow-alpha));
+  }
+
   .glow {
     text-shadow: 0 0 30px rgb(var(--cyan) / 0.4), 0 8px 40px rgb(var(--blue) / 0.28);
+  }
+
+  /* Keeps foreground text readable when it floats over the photo carousel. */
+  .text-legible {
+    text-shadow: 0 1px 2px rgb(var(--amb-3) / 0.6), 0 2px 18px rgb(var(--amb-3) / 0.5);
   }
 
   /* Subtle dotted grid texture layered behind content for depth. */
@@ -336,13 +397,31 @@
     inset: 0;
     z-index: -1;
     background-image: radial-gradient(
-      rgb(var(--pattern) / var(--pattern-alpha)) 1px,
+      rgb(var(--border) / 0.05) 1px,
       transparent 1px
     );
     background-size: 26px 26px;
     -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
     mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
     pointer-events: none;
+  }
+
+  /* Base scene gradient painted behind the WebGL canvas for depth of field. */
+  .scene-base {
+    position: fixed;
+    inset: 0;
+    z-index: -20;
+    background:
+      radial-gradient(1200px 820px at 12% -8%, rgb(var(--amb-1)), transparent 60%),
+      radial-gradient(1100px 760px at 108% 4%, rgb(var(--amb-glow) / 0.5), transparent 58%),
+      linear-gradient(165deg, rgb(var(--amb-2)) 0%, rgb(var(--amb-3)) 100%);
+    pointer-events: none;
+  }
+
+  /* Horizontal edge fade mask for the hero carousel band. */
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
   }
 
   .sr-only {
@@ -412,6 +491,12 @@
     55%, 100% { left: 130%; }
   }
 
+  /* Extra-premium CTA variant for the final "Postularme" panel. */
+  .btn-primary-xl {
+    padding: 1.15rem 2.9rem;
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  }
+
   /* Ghost / secondary button */
   .btn-ghost {
     display: inline-flex;
@@ -433,11 +518,46 @@
     border-color: rgb(var(--cyan) / 0.4);
   }
 
+  /* Loading shimmer used by the resilient image loader. */
+  @keyframes shimmer-slide {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+  }
+  :not([data-motion='reduced']) .animate-shimmer {
+    animation: shimmer-slide 1.4s ease-in-out infinite;
+  }
+
   @keyframes float-soft {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
   }
   :not([data-motion='reduced']) .animate-float-soft {
     animation: float-soft 6s ease-in-out infinite;
+  }
+
+  /* Seamless horizontal marquee for the hero photo carousel. Because the track
+     holds two identical copies, translating by exactly -50% loops perfectly
+     regardless of the (variable) image widths. */
+  @keyframes marquee-x {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  .marquee-x {
+    will-change: transform;
+  }
+  :not([data-motion='reduced']) .marquee-x {
+    animation: marquee-x linear infinite;
+  }
+  [data-motion='reduced'] .marquee-x {
+    transform: translate3d(-25%, 0, 0);
+  }
+
+  /* Soft pulse for the active rail node. */
+  @keyframes rail-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(var(--cyan) / 0.5); }
+    50% { box-shadow: 0 0 0 6px rgb(var(--cyan) / 0); }
+  }
+  :not([data-motion='reduced']) .animate-rail-pulse {
+    animation: rail-pulse 2.4s ease-in-out infinite;
   }
 }

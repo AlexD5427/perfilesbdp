@@ -2,25 +2,35 @@
 
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
-import { LiquidBackground } from './LiquidBackground';
+import { CircuitBackground } from './background/CircuitBackground';
+import { usePanels } from './panels/PanelsProvider';
+import { useReducedMotion } from '@/components/a11y/A11yProvider';
 
 /**
- * Chooses the liquid background palette based on the active theme. Rendered
- * once at the page root, behind all content.
+ * Root background: a static gradient base (`.scene-base`) for depth, with the
+ * interactive circuit network layered on top. Under reduced motion (or before
+ * mount) only the static base is shown, so nothing depends on WebGL to be
+ * legible. The network reads live scroll/pointer refs from the panels context
+ * so it can react to the active section without re-rendering React.
  */
-const PALETTES: Record<'light' | 'dark', [string, string, string, string]> = {
-  // [primary, cyan, green, deep base]
-  dark: ['#004a8f', '#00b0d8', '#00ab4e', '#001b3a'],
-  light: ['#8fc4ec', '#bfe6f2', '#bfe6cf', '#e7f0fb'],
-};
-
 export function BackgroundLayer() {
   const { resolvedTheme } = useTheme();
+  const reduced = useReducedMotion();
+  const { progressRef, sectionFloatRef, pointerRef, ctaGlowRef } = usePanels();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  // Avoid a hydration mismatch: render the dark palette first (matches default
-  // theme), then swap to the resolved one after mount.
-  const key = mounted && resolvedTheme === 'light' ? 'light' : 'dark';
-  return <LiquidBackground colors={PALETTES[key]} />;
+  const theme = mounted && resolvedTheme === 'light' ? 'light' : 'dark';
+
+  return (
+    <>
+      <div aria-hidden className="scene-base" />
+      {mounted && !reduced && (
+        <CircuitBackground
+          theme={theme}
+          refs={{ progressRef, sectionFloatRef, pointerRef, ctaGlowRef }}
+        />
+      )}
+    </>
+  );
 }
