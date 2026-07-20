@@ -16,7 +16,7 @@ import { useReducedMotion } from '@/components/a11y/A11yProvider';
 export function BackgroundLayer() {
   const { resolvedTheme } = useTheme();
   const reduced = useReducedMotion();
-  const { progressRef, sectionFloatRef, pointerRef, ctaGlowRef } = usePanels();
+  const { active, progressRef, sectionFloatRef, pointerRef, ctaGlowRef } = usePanels();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -28,6 +28,7 @@ export function BackgroundLayer() {
       {mounted && !reduced && (
         <CircuitBackground
           theme={theme}
+          active={active}
           refs={{ progressRef, sectionFloatRef, pointerRef, ctaGlowRef }}
         />
       )}

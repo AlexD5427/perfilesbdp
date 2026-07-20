@@ -29,7 +29,7 @@ export function HeroCarousel({ images }: { images: string[] }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
       {/* The drifting band, vertically centred. */}
       <div className="absolute inset-x-0 top-1/2 -translate-y-1/2">
@@ -48,19 +48,21 @@ export function HeroCarousel({ images }: { images: string[] }) {
         </div>
       </div>
 
-      {/* Scrim: keeps the band ambient and the foreground text readable. */}
+      {/* Scrim: keeps the band ambient and the foreground text readable. Eased
+          back ~15% so the photos read more clearly than before while the glass
+          panel + text-shadow still guarantee legibility. */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(120% 90% at 50% 50%, rgb(var(--bg) / 0.45) 0%, rgb(var(--bg) / 0.62) 45%, rgb(var(--bg) / 0.86) 100%)',
+            'radial-gradient(120% 90% at 50% 50%, rgb(var(--bg) / 0.34) 0%, rgb(var(--bg) / 0.5) 45%, rgb(var(--bg) / 0.74) 100%)',
         }}
       />
       <div
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(to bottom, rgb(var(--bg) / 0.6) 0%, rgb(var(--bg) / 0.22) 24%, rgb(var(--bg) / 0.5) 56%, rgb(var(--bg) / 0.96) 100%)',
+            'linear-gradient(to bottom, rgb(var(--bg) / 0.5) 0%, rgb(var(--bg) / 0.14) 24%, rgb(var(--bg) / 0.4) 56%, rgb(var(--bg) / 0.84) 100%)',
         }}
       />
     </div>

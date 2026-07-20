@@ -52,10 +52,19 @@ export function PanelScroller() {
       typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
     const useLenis = !reduced && !isTouch;
 
-    // Cache panel offsets; recompute on resize to avoid layout thrash on scroll.
+    // Cache panel offsets + heights; recompute on resize to avoid layout thrash
+    // on scroll. Panels whose content is taller than the viewport are marked so
+    // the magnetic settle never fights the reader on long profiles.
     let tops: number[] = [];
+    let heights: number[] = [];
     const measure = () => {
       tops = panels.map((p) => p.offsetTop);
+      heights = panels.map((p) => p.offsetHeight);
+      const vh = window.innerHeight;
+      panels.forEach((p, i) => {
+        // Tall panels opt out of native snap so touch scrolling stays free.
+        p.style.scrollSnapAlign = heights[i] > vh * 1.06 ? 'none' : 'start';
+      });
     };
     measure();
 
@@ -161,6 +170,17 @@ export function PanelScroller() {
       idle = window.setTimeout(() => {
         if (programmatic) return;
         const y = window.scrollY;
+        const vh = window.innerHeight;
+
+        // Which panel are we currently within? If its content is taller than the
+        // screen, leave scrolling entirely free (the reported "push" bug).
+        let cur = 0;
+        for (let i = 0; i < tops.length; i++) {
+          if (tops[i] <= y + vh * 0.4) cur = i;
+          else break;
+        }
+        if (heights[cur] > vh * 1.06) return;
+
         let nearest = 0;
         let nd = Infinity;
         tops.forEach((t, i) => {
@@ -170,9 +190,11 @@ export function PanelScroller() {
             nearest = i;
           }
         });
-        // Only settle when comfortably close — never trap free scrolling.
-        if (nd > 3 && nd < window.innerHeight * 0.42) scrollToIndex(nearest);
-      }, 170);
+        if (heights[nearest] > vh * 1.06) return;
+        // Only settle when comfortably close — a tighter window so it never
+        // yanks the page while the visitor is still reading.
+        if (nd > 3 && nd < vh * 0.22) scrollToIndex(nearest);
+      }, 190);
     };
 
     const onScroll = () => {

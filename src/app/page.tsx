@@ -23,7 +23,7 @@ export default async function Page({
     return (
       <>
         <BackgroundLayer />
-        <TopDock />
+        <TopDock puesto={perfil.puesto} />
         <main className="grid min-h-[100dvh] place-items-center px-4">
           <div className="glass glass-edge max-w-lg rounded-3xl p-8 text-center">
             <p className="text-lg font-semibold">No se pudieron cargar los datos.</p>
@@ -38,7 +38,7 @@ export default async function Page({
   return (
     <>
       <BackgroundLayer />
-      <TopDock />
+      <TopDock puesto={perfil.puesto} />
 
       <main>
         <InicioPanel
@@ -55,6 +55,7 @@ export default async function Page({
           eyebrow="Formación académica mínima requerida"
           title="Formación"
           icon={<GraduationCap className="h-8 w-8" aria-hidden />}
+          nextLabel="Ver experiencia requerida"
           groups={[
             {
               title: 'Formación Principal',
@@ -78,6 +79,7 @@ export default async function Page({
           eyebrow="Experiencia mínima requerida"
           title="Experiencia"
           icon={<Briefcase className="h-8 w-8" aria-hidden />}
+          nextLabel="Ver conocimientos requeridos"
           groups={[
             {
               title: 'Experiencia General',
@@ -101,6 +103,7 @@ export default async function Page({
           eyebrow="Conocimientos mínimos complementarios"
           title="Conocimientos"
           icon={<Wrench className="h-8 w-8" aria-hidden />}
+          nextLabel="Postularme"
           groups={[
             {
               title: 'Técnicos',

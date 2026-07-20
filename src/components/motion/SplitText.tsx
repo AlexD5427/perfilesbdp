@@ -14,11 +14,14 @@ export function SplitText({
   className,
   delay = 0,
   stagger = 0.03,
+  play = true,
 }: {
   text: string;
   className?: string;
   delay?: number;
   stagger?: number;
+  /** Gate the animation so it can start in sync with a parent (e.g. the intro). */
+  play?: boolean;
 }) {
   const reduced = useReducedMotion();
 
@@ -27,6 +30,7 @@ export function SplitText({
   }
 
   const words = text.split(' ');
+  const hidden = { y: '120%', opacity: 0, rotateX: -55 };
 
   return (
     <span className={cn('inline-block', className)} aria-label={text}>
@@ -36,12 +40,12 @@ export function SplitText({
             <motion.span
               key={ci}
               className="inline-block will-change-transform"
-              initial={{ y: '120%', opacity: 0, rotateX: -60 }}
-              animate={{ y: '0%', opacity: 1, rotateX: 0 }}
+              initial={hidden}
+              animate={play ? { y: '0%', opacity: 1, rotateX: 0 } : hidden}
               transition={{
                 delay: delay + (wi * 4 + ci) * stagger,
-                duration: 0.75,
-                ease: [0.2, 0.8, 0.2, 1],
+                duration: 0.72,
+                ease: [0.16, 1, 0.3, 1],
               }}
             >
               {char}
