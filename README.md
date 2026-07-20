@@ -16,22 +16,27 @@ revela a medida que se avanza y permite saltar a cualquier sección vista.
 El diseño sigue la línea **Liquid Glass** (transparencias, desenfoque, reflejos)
 con:
 
-- **React Three Fiber / Three.js** — fondo dinámico de **circuitos**: una red de
-  puntos interconectados y hexágonos (el motivo de la marca) que reacciona al
-  puntero y **cambia de ángulo, color y densidad según el panel activo**, con
-  profundidad de campo. Optimizado para ~60 fps (conteo adaptativo, DPR acotado,
-  pausa con la pestaña oculta).
-- **Carrusel de fotos** — banda de imágenes que se desplaza de forma continua y
-  elegante **detrás** del panel de inicio y **por delante** del fondo 3D. Se
-  adapta a cualquier tamaño/relación de aspecto (1 a 10 fotos) y muestra un
-  esqueleto de carga solo si una imagen tarda.
-- **Framer Motion** — entradas/salidas coreografiadas entre paneles, títulos que
-  se despliegan y microinteracciones.
-- **Lenis** — scroll suave en escritorio con un **asentamiento magnético** hacia
-  el panel más cercano; en táctil/`reduced-motion` se usa el scroll nativo con
-  ajuste por proximidad.
+- **Pantalla de entrada premium** — al cargar, un *splash* Liquid Glass de ≤1.5 s
+  (logo BDP, "CONVOCATORIAS" y un loader hexagonal en `#004282`) se revela y se
+  **encadena** con la entrada de la página.
+- **Switch de tema sol/luna** — cambia claro/oscuro con un **recolor progresivo**
+  (~0.6 s) y efectos ambientales (estrellas fugaces al oscuro, destellos al
+  claro). Inicia según el **tema del sistema**.
+- **Dock superior contextual** — muestra el nombre completo en Inicio y, al bajar,
+  el logo se desliza a la izquierda, muta a **"BDP S.A.M."** y aparece el **cargo**.
+- **React Three Fiber / Three.js** — fondo de **orbes azules** pequeños que nadan,
+  se conectan y **responden a la gravedad del puntero**, con **cuatro miradores**
+  de cámara por panel y **profundidad de campo dinámica**. Optimizado para ~60 fps.
+- **Carrusel de fotos** — banda de imágenes que se desplaza **detrás** del panel de
+  inicio y **por delante** del fondo 3D. Se adapta a 1–10 fotos.
+- **Framer Motion** — entradas/salidas coreografiadas, ondas estilo PS3 tras los
+  títulos, botones premium de navegación y microglow en los chips de vidrio.
+- **Lenis** — scroll suave con asentamiento magnético (tolerante a textos largos).
 - **Tema claro/oscuro** de alta calidad y un **centro de accesibilidad** completo.
 - **Storybook** — documentación aislada de los componentes de UI.
+
+> 📄 Detalle de la última iteración premium en
+> [`docs/REDISENO_PREMIUM.md`](docs/REDISENO_PREMIUM.md).
 
 ---
 

@@ -26,6 +26,9 @@
   --green: 0 150 78;
   --border: 12 42 78;
 
+  /* Exact institutional primary requested for the intro loader (#004282). */
+  --brand-hex: 0 66 130;
+
   /* Headline (position title) — elegant premium blue in light theme. */
   --headline: 6 95 132; /* #065f84 */
   --headline-glow: 6 95 132;
@@ -56,6 +59,15 @@
 
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Live theme morphing: decelerating but not front-loaded, so the recolor is
+     clearly progressive (never looks instant). */
+  --ease-theme: cubic-bezier(0.5, 0, 0.2, 1);
+  --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Title "waves" (PS3-XMB inspired) — soft light-blues/whites in light theme. */
+  --wave-1: 90 180 230;
+  --wave-2: 150 200 240;
+  --wave-3: 255 255 255;
 
   --font-sans: 'Exo 2', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Exo 2', system-ui, sans-serif;
@@ -99,6 +111,11 @@
   --amb-2: 7 40 82;
   --amb-3: 4 22 48;
   --amb-glow: 0 130 205;
+
+  /* Title waves — luminous blues on the deep background. */
+  --wave-1: 74 205 240;
+  --wave-2: 38 132 214;
+  --wave-3: 210 232 255;
 }
 
 /* High-contrast / reduced-transparency accessibility overrides. */
@@ -302,18 +319,27 @@
    UTILITIES
    ========================================================================== */
 @layer utilities {
-  /* Wide but not edge-to-edge; generous fluid gutters on large screens. */
+  /* Wide, content-forward layout. The gutters are tuned so that on large
+     screens the empty side space stays around 15–20% total (≈8–10% per side),
+     giving the text and cards more room to breathe without touching the edges.
+     Everything is fluid via clamp(), so it adapts down to phones gracefully. */
   .container-wide {
     width: 100%;
-    max-width: 88rem;
+    max-width: 102rem;
     margin-inline: auto;
-    padding-inline: clamp(1rem, 5vw, 4.5rem);
+    padding-inline: clamp(1.1rem, 8vw, 8rem);
+  }
+  @media (min-width: 1280px) {
+    .container-wide {
+      /* ~9% side gutters on wide desktops → ~18% total breathing room. */
+      padding-inline: clamp(4rem, 9vw, 12rem);
+    }
   }
   /* On phones, reserve room on the right so the navigation rail never overlaps
      content. */
   @media (max-width: 640px) {
     .container-wide {
-      padding-right: 3.5rem;
+      padding-right: 3.25rem;
     }
   }
 
@@ -560,4 +586,219 @@
   :not([data-motion='reduced']) .animate-rail-pulse {
     animation: rail-pulse 2.4s ease-in-out infinite;
   }
+}
+
+/* ==========================================================================
+   LIVE THEME MORPHING
+   When the theme switch is toggled we add `.theme-anim` to <html> for a short
+   window so every color-bearing property eases to its new value instead of
+   snapping. This is the "dynamic, progressive" recolor requested. It is scoped
+   to that window so it never interferes with initial paint or hover states.
+   ========================================================================== */
+html.theme-anim,
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 0.6s var(--ease-theme),
+    background-image 0.6s var(--ease-theme),
+    color 0.6s var(--ease-theme),
+    border-color 0.6s var(--ease-theme),
+    fill 0.55s var(--ease-theme),
+    stroke 0.55s var(--ease-theme),
+    box-shadow 0.6s var(--ease-theme),
+    text-shadow 0.6s var(--ease-theme) !important;
+  transition-delay: 0ms !important;
+}
+[data-motion='reduced'].theme-anim,
+[data-motion='reduced'].theme-anim * {
+  transition-duration: 0.001ms !important;
+}
+
+/* ==========================================================================
+   NEW PREMIUM UTILITIES (intro, dock glint, interactive glass, waves, CTAs)
+   ========================================================================== */
+
+/* Animatable angle for conic "orbiting" edge glints. */
+@property --orbit-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* A soft specular highlight that travels around a rounded border, cyclically.
+   Discreet by design; strength + duration are tunable per element via vars. */
+.edge-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--orbit-pad, 1.4px);
+  background: conic-gradient(
+    from var(--orbit-angle, 0deg),
+    transparent 0deg,
+    transparent 232deg,
+    rgb(var(--cyan) / calc(0.42 * var(--orbit-strength, 1))) 296deg,
+    rgb(var(--glass-highlight) / calc(0.92 * var(--orbit-strength, 1))) 328deg,
+    rgb(var(--cyan) / calc(0.42 * var(--orbit-strength, 1))) 352deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+:not([data-motion='reduced']) .edge-orbit::after {
+  animation: edge-orbit var(--orbit-dur, 9s) linear infinite;
+}
+[data-transparency='reduced'] .edge-orbit::after,
+[data-contrast='high'] .edge-orbit::after {
+  display: none;
+}
+/* Non-uniform progression → the glint visibly speeds up and slows down, so its
+   pace never feels mechanical/constant. A per-element random base duration adds
+   the rest of the variety. */
+@keyframes edge-orbit {
+  0% { --orbit-angle: 0deg; }
+  24% { --orbit-angle: 62deg; }
+  50% { --orbit-angle: 206deg; }
+  73% { --orbit-angle: 252deg; }
+  100% { --orbit-angle: 360deg; }
+}
+
+/* A more translucent glass, for the hero cargo chip. */
+.glass-airy {
+  background-color: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 0.6));
+}
+
+/* Interactive glass: a soft, pointer-following border glow + a very slight
+   lift/zoom when hovered or touched. Reads --mx/--my (set in px by JS) for the
+   spotlight centre; degrades to a centered glow if JS never runs. */
+.glass-interactive {
+  transition:
+    transform 0.5s var(--ease-emphasis),
+    box-shadow 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out);
+  will-change: transform;
+}
+.glass-interactive::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.3px;
+  background: radial-gradient(
+    150px 150px at var(--mx, 50%) var(--my, 50%),
+    rgb(var(--cyan) / 0.85),
+    rgb(var(--cyan) / 0.22) 45%,
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-out);
+  pointer-events: none;
+  z-index: 4;
+}
+.glass-interactive:hover,
+.glass-interactive:focus-within,
+.glass-interactive[data-lit='true'] {
+  transform: translateY(-3px) scale(1.012);
+  border-color: rgb(var(--cyan) / 0.4);
+  box-shadow:
+    0 10px 30px rgb(var(--glass-shadow) / calc(var(--glass-shadow-alpha) * 0.8)),
+    0 26px 70px rgb(var(--cyan) / 0.14),
+    inset 0 1px 0 rgb(var(--glass-highlight) / var(--glass-highlight-alpha));
+}
+.glass-interactive:hover::after,
+.glass-interactive:focus-within::after,
+.glass-interactive[data-lit='true']::after {
+  opacity: 1;
+}
+[data-transparency='reduced'] .glass-interactive::after,
+[data-contrast='high'] .glass-interactive::after {
+  display: none;
+}
+
+/* Premium "next panel" CTA — pill with a soft glow + a discreet traveling
+   border glint. Distinct from the big primary button so it reads as a hint. */
+.btn-next {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.35rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: clamp(0.85rem, 1.05vw, 0.98rem);
+  color: rgb(var(--ink));
+  background: rgb(var(--glass-tint) / calc(var(--glass-alpha) * 0.9));
+  border: 1px solid rgb(var(--cyan) / 0.4);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    0 6px 20px rgb(var(--blue) / 0.28),
+    0 0 22px rgb(var(--cyan) / 0.22),
+    inset 0 1px 0 rgb(var(--glass-highlight) / var(--glass-highlight-alpha));
+  transition:
+    transform 0.35s var(--ease-emphasis),
+    box-shadow 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out);
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-next:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: rgb(var(--cyan) / 0.7);
+  box-shadow:
+    0 10px 28px rgb(var(--blue) / 0.4),
+    0 0 34px rgb(var(--cyan) / 0.4),
+    inset 0 1px 0 rgb(var(--glass-highlight) / var(--glass-highlight-alpha));
+}
+.btn-next:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Small ghost/shortcut chip used in the final panel to jump back to sections. */
+.btn-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: rgb(var(--ink-soft));
+  background: rgb(var(--surface) / 0.32);
+  border: 1px solid rgb(var(--border) / 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 0.35s var(--ease-emphasis),
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    color 0.35s var(--ease-out);
+}
+.btn-shortcut:hover {
+  transform: translateY(-2px);
+  color: rgb(var(--ink));
+  background: rgb(var(--surface) / 0.55);
+  border-color: rgb(var(--cyan) / 0.45);
+}
+
+/* Intro splash — the loader background must be theme-aware and cover fully. */
+.intro-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 50% 30%, rgb(var(--amb-1)) 0%, transparent 62%),
+    radial-gradient(120% 120% at 50% 120%, rgb(var(--amb-glow) / 0.35) 0%, transparent 60%),
+    linear-gradient(165deg, rgb(var(--amb-2)) 0%, rgb(var(--amb-3)) 100%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }

@@ -41,13 +41,13 @@ export function AccessibilityPanel() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Abrir centro de accesibilidad"
-        className="glass glass-edge fixed bottom-5 right-5 z-[80] grid h-14 w-14 place-items-center rounded-full text-ink shadow-lg transition-transform hover:scale-105 focus-visible:scale-105"
+        className="glass glass-edge fixed bottom-5 left-5 z-[80] grid h-14 w-14 place-items-center rounded-full text-ink shadow-lg transition-transform hover:scale-105 focus-visible:scale-105"
       >
         <Accessibility className="h-6 w-6" aria-hidden />
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[90] flex items-end justify-end p-4 sm:items-center sm:p-6">
+        <div className="fixed inset-0 z-[90] flex items-end justify-start p-4 sm:items-center sm:justify-center sm:p-6">
           <button
             type="button"
             aria-label="Cerrar"

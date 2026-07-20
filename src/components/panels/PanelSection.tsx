@@ -3,6 +3,7 @@
 import { motion, type Variants } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { usePanels } from './PanelsProvider';
+import { useIntro } from '../intro/IntroProvider';
 import { useReducedMotion } from '@/components/a11y/A11yProvider';
 import { cn } from '@/lib/cn';
 
@@ -43,8 +44,9 @@ export function PanelSection({
   contentClassName?: string;
 }) {
   const { active } = usePanels();
+  const { revealed } = useIntro();
   const reduced = useReducedMotion();
-  const isActive = active === index;
+  const isActive = active === index && (revealed || reduced);
 
   const content = (
     <div
@@ -80,19 +82,24 @@ export function PanelItem({
   children,
   className,
   as = 'div',
+  ...rest
 }: {
   children: ReactNode;
   className?: string;
   as?: 'div' | 'li' | 'article' | 'span' | 'p' | 'h2';
-}) {
+} & Record<string, unknown>) {
   const reduced = useReducedMotion();
   if (reduced) {
     const Tag = as;
-    return <Tag className={className}>{children}</Tag>;
+    return (
+      <Tag className={className} {...rest}>
+        {children}
+      </Tag>
+    );
   }
   const MotionTag = motion[as];
   return (
-    <MotionTag className={className} variants={panelItem}>
+    <MotionTag className={className} variants={panelItem} {...rest}>
       {children}
     </MotionTag>
   );
