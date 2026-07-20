@@ -262,9 +262,11 @@ function Scene({ theme, active, refs }: { theme: SceneTheme; active: number; ref
   const fromPos = useMemo(() => POSES[0].pos.clone(), []);
   const fromLook = useMemo(() => POSES[0].look.clone(), []);
   const tween = useRef({ start: 0, dur: 1.15, active: false });
+  // Smoothed values that shouldn't jump when discrete inputs change.
   const glowSmooth = useRef(0.25);
-  const accentA = useMemo(() => new THREE.Color(), []);
-  const accentB = useMemo(() => new THREE.Color(), []);
+  // Precompute per-section accent colors once per theme (avoids parsing hex
+  // strings every frame).
+  const accentColors = useMemo(() => ACCENTS[theme].map((c) => new THREE.Color(c)), [theme]);
   const accentCur = useMemo(() => new THREE.Color(), []);
   const attractor = useMemo(() => new THREE.Vector3(), []);
   const ndc = useMemo(() => new THREE.Vector3(), []);
@@ -293,9 +295,7 @@ function Scene({ theme, active, refs }: { theme: SceneTheme; active: number; ref
     glowSmooth.current = lerp(glowSmooth.current, glowTarget, Math.min(1, dt * 3));
     const thresh = lerp(S_THRESH[i0], S_THRESH[i1], f);
 
-    accentA.set(ACCENTS[theme][i0]);
-    accentB.set(ACCENTS[theme][i1]);
-    accentCur.copy(accentA).lerp(accentB, f);
+    accentCur.copy(accentColors[i0]).lerp(accentColors[i1], f);
 
     // ---- Point uniforms ----
     const themeBrightMul = theme === 'light' ? 0.8 : 1;

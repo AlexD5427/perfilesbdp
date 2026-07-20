@@ -59,9 +59,15 @@
 
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Fast-in / soft-settle easing used by live theme morphing + premium UI. */
-  --ease-theme: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Live theme morphing: decelerating but not front-loaded, so the recolor is
+     clearly progressive (never looks instant). */
+  --ease-theme: cubic-bezier(0.5, 0, 0.2, 1);
   --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Title "waves" (PS3-XMB inspired) — soft light-blues/whites in light theme. */
+  --wave-1: 90 180 230;
+  --wave-2: 150 200 240;
+  --wave-3: 255 255 255;
 
   --font-sans: 'Exo 2', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Exo 2', system-ui, sans-serif;
@@ -105,6 +111,11 @@
   --amb-2: 7 40 82;
   --amb-3: 4 22 48;
   --amb-glow: 0 130 205;
+
+  /* Title waves — luminous blues on the deep background. */
+  --wave-1: 74 205 240;
+  --wave-2: 38 132 214;
+  --wave-3: 210 232 255;
 }
 
 /* High-contrast / reduced-transparency accessibility overrides. */
