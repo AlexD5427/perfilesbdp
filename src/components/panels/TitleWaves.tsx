@@ -48,7 +48,7 @@ export function TitleWaves({ active }: { active: boolean }) {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none absolute left-0 top-1/2 -z-0 h-[150%] w-[min(46rem,120%)] -translate-y-1/2 overflow-hidden"
+      className="pointer-events-none absolute left-0 top-1/2 z-0 h-[150%] w-[min(46rem,120%)] -translate-y-1/2 overflow-hidden"
       style={{
         maskImage: 'linear-gradient(to right, #000 55%, transparent 100%)',
         WebkitMaskImage: 'linear-gradient(to right, #000 55%, transparent 100%)',

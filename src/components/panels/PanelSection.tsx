@@ -82,19 +82,24 @@ export function PanelItem({
   children,
   className,
   as = 'div',
+  ...rest
 }: {
   children: ReactNode;
   className?: string;
   as?: 'div' | 'li' | 'article' | 'span' | 'p' | 'h2';
-}) {
+} & Record<string, unknown>) {
   const reduced = useReducedMotion();
   if (reduced) {
     const Tag = as;
-    return <Tag className={className}>{children}</Tag>;
+    return (
+      <Tag className={className} {...rest}>
+        {children}
+      </Tag>
+    );
   }
   const MotionTag = motion[as];
   return (
-    <MotionTag className={className} variants={panelItem}>
+    <MotionTag className={className} variants={panelItem} {...rest}>
       {children}
     </MotionTag>
   );
